@@ -12,7 +12,7 @@ window.CFG = {
     shippingNote: "Shipping details are confirmed by us when we contact you about your order.",
     paymentNote: "We will contact you about payment as soon as we see your order.",
     guaranteeNote: "We confirm delivery details with you when we contact you about your order.",
-    refundNote: "We share the refund terms with you when we confirm your order.",
+    refundNote: "Strict policy of no refund once an order is placed and payment is proceeded.",
     trust: ["100% Trusted", "Wholesale & B2B enquiries welcome", "Chat with us directly on WhatsApp"],
     // Home page: category squares (their pictures: images/categories/<category-name>.jpg, see images/README.txt)
     collectionsTitle: "Our Collections",
