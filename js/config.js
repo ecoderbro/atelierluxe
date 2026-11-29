@@ -13,7 +13,7 @@ window.CFG = {
     paymentNote: "We will contact you about payment as soon as we see your order.",
     guaranteeNote: "We confirm delivery details with you when we contact you about your order.",
     refundNote: "Strict policy of no refund once an order is placed and payment is proceeded.",
-    trust: ["100% Trusted", "Wholesale & B2B enquiries welcome", "Chat with us directly on WhatsApp"],
+    trust: ["100% Trusted", "B2B enquiries welcome", "Chat with us directly on WhatsApp"],
     // Home page: category squares (their pictures: images/categories/<category-name>.jpg, see images/README.txt)
     collectionsTitle: "Our Collections",
     collectionsNote: "Choose a category to see all its products.",
@@ -21,7 +21,7 @@ window.CFG = {
     features: [
         { title: "Browse the catalogue", text: "See every product with its pictures and details." },
         { title: "Learn about materials", text: "Read about materials on our Materials page." },
-        { title: "Wholesale and B2B", text: "Wholesale and B2B enquiries are welcome." },
+        { title: "ONLY B2B", text: "B2B enquiries are welcome." },
         { title: "Chat on WhatsApp", text: "Message us directly and quote the product code." },
         { title: "Contact us", text: "Reach us on WhatsApp or by email for details." }
     ],
@@ -31,6 +31,6 @@ window.CFG = {
         { title: "Direct contact", text: "Chat with us directly on WhatsApp." },
         { title: "Product codes", text: "Every product has its own code to quote when you message us." },
         { title: "Clear details", text: "Pictures and details on every product page." },
-        { title: "Bulk enquiries", text: "Wholesale and B2B enquiries welcome." }
+        { title: "Bulk enquiries", text: "B2B enquiries welcome." }
     ]
 };

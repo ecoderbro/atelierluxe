@@ -1,48 +1,86 @@
 // Atelier Luxe - shared script. Contact details and texts come from CFG (js/config.js).
-const C = window.CFG, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const C = window.CFG,
+    $ = (s, r = document) => r.querySelector(s),
+    $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const enc = encodeURIComponent, page = document.body.dataset.page, WA = "https://wa.me/" + C.whatsapp;
+const enc = encodeURIComponent,
+    page = document.body.dataset.page,
+    WA = "https://wa.me/" + C.whatsapp;
 const qs = k => new URLSearchParams(location.search).get(k) || "";
-const src = u => /^(https?:|\/)/i.test(u) ? u : "/" + u;                    // sheet value -> image path
+const src = u => /^(https?:|\/)/i.test(u) ? u : "/" + u; // sheet value -> image path
 const abs = u => /^https?:/i.test(u) ? u : location.origin + src(u);
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); // "Leather Jackets" -> leather-jackets
 const local = /^(localhost|127\.|192\.168\.)/.test(location.hostname);
 const pUrl = id => local ? "/product.html?id=" + enc(id) : "/product/" + enc(id);
 const cats = l => [...new Set(l.map(p => p.category).filter(Boolean))];
 // ---- Prices (US dollars) and cart. The price per piece depends on the TOTAL pieces of that product (all colours and sizes). ----
-const money = n => C.currency + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), nf = n => Number(n).toLocaleString("en-US");
-const tiersOf = p => p.tiers || [], minQ = p => tiersOf(p).length ? tiersOf(p)[0].qty : 1, hasPrice = p => tiersOf(p).length > 0;
-function unitFor(p, q) { const t = tiersOf(p); if (!t.length || q < t[0].qty) return 0; let u = 0; t.forEach(x => { if (q >= x.qty) u = x.price; }); return u; }
+const money = n => C.currency + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    nf = n => Number(n).toLocaleString("en-US");
+const tiersOf = p => p.tiers || [],
+    minQ = p => tiersOf(p).length ? tiersOf(p)[0].qty : 1,
+    hasPrice = p => tiersOf(p).length > 0;
+
+function unitFor(p, q) { const t = tiersOf(p); if (!t.length || q < t[0].qty) return 0; let u = 0;
+    t.forEach(x => { if (q >= x.qty) u = x.price; }); return u; }
 const getCart = () => { try { return JSON.parse(localStorage.getItem("al_cart")) || []; } catch (e) { return []; } };
-const badge = () => $$(".cartn").forEach(e => { const n = getCart().reduce((a, x) => a + x.qty, 0); e.textContent = n; e.hidden = !n; });
-const setCart = c => { try { localStorage.setItem("al_cart", JSON.stringify(c)); } catch (e) {} badge(); paintCart(); };
+const badge = () => $$(".cartn").forEach(e => { const n = getCart().reduce((a, x) => a + x.qty, 0);
+    e.textContent = n;
+    e.hidden = !n; });
+const setCart = c => { try { localStorage.setItem("al_cart", JSON.stringify(c)); } catch (e) {}
+    badge();
+    paintCart(); };
 const opts = it => [it.color, it.size ? "Size " + it.size : ""].filter(Boolean).join(", ");
+
 function lines(d) {
-  const cart = getCart(), tot = {}; cart.forEach(x => tot[x.id] = (tot[x.id] || 0) + x.qty);
-  return cart.map((x, k) => { const it = { id: x.id, color: x.color || "", size: x.size || "", qty: x.qty };
-    const p = d.products.find(y => y.id === it.id), col = p && p.colors.find(c => c.name === it.color), q = tot[it.id], u = p ? unitFor(p, q) : 0; let why = "";
-    if (!p || !hasPrice(p) || (p.colors.length && !col) || (p.sizes.length && !p.sizes.includes(it.size))) why = "No longer available. Please remove it.";
-    else if (!u) why = `Minimum order for this product is ${nf(minQ(p))} pieces (you have ${nf(q)}).`;
-    return { it, k, p, ok: !why, why, unit: u, img: (col && col.images[0]) || (p && p.images[0]) || "", total: why ? 0 : u * it.qty }; });
+    const cart = getCart(),
+        tot = {};
+    cart.forEach(x => tot[x.id] = (tot[x.id] || 0) + x.qty);
+    return cart.map((x, k) => {
+        const it = { id: x.id, color: x.color || "", size: x.size || "", qty: x.qty };
+        const p = d.products.find(y => y.id === it.id),
+            col = p && p.colors.find(c => c.name === it.color),
+            q = tot[it.id],
+            u = p ? unitFor(p, q) : 0;
+        let why = "";
+        if (!p || !hasPrice(p) || (p.colors.length && !col) || (p.sizes.length && !p.sizes.includes(it.size))) why = "No longer available. Please remove it.";
+        else if (!u) why = `Minimum order for this product is ${nf(minQ(p))} pieces (you have ${nf(q)}).`;
+        return { it, k, p, ok: !why, why, unit: u, img: (col && col.images[0]) || (p && p.images[0]) || "", total: why ? 0 : u * it.qty };
+    });
 }
 // Quantity control: - [number] + . wireQty calls cb(key, newNumber)
 const qtyCtl = (k, v) => `<div class="qty" data-k="${esc(k)}"><button type="button" data-d="-1" aria-label="Decrease">-</button><input inputmode="numeric" aria-label="Quantity" value="${v}"><button type="button" data-d="1" aria-label="Increase">+</button></div>`;
-function wireQty(root, cb, min) { $$(".qty", root).forEach(q => { const k = q.dataset.k, inp = $("input", q);
-  const set = n => { n = Math.max(min, Math.min(100000, parseInt(n, 10) || 0)); inp.value = n; cb(k, n); };
-  $$("button", q).forEach(b => b.onclick = () => set((parseInt(inp.value, 10) || 0) + (+b.dataset.d)));
-  inp.onchange = () => set(inp.value); inp.onfocus = () => inp.select(); }); }
+
+function wireQty(root, cb, min) {
+    $$(".qty", root).forEach(q => {
+        const k = q.dataset.k,
+            inp = $("input", q);
+        const set = n => { n = Math.max(min, Math.min(100000, parseInt(n, 10) || 0));
+            inp.value = n;
+            cb(k, n); };
+        $$("button", q).forEach(b => b.onclick = () => set((parseInt(inp.value, 10) || 0) + (+b.dataset.d)));
+        inp.onchange = () => set(inp.value);
+        inp.onfocus = () => inp.select();
+    });
+}
 const img = (u, alt, w, h, eager) => `<img src="${esc(src(u))}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.remove()">`;
 // If a category square has no picture of its own, use the first product picture of that category instead.
-function tfb(i) { const f = i.dataset.fb; if (f) { i.removeAttribute("data-fb"); i.src = f; } else i.remove(); }
+function tfb(i) { const f = i.dataset.fb; if (f) { i.removeAttribute("data-fb");
+        i.src = f; } else i.remove(); }
 
 // Catalog: the saved copy shows instantly, fresh data replaces it.
 function loadCatalog(cb0) {
-  const cb = d => { window.CAT = d; fillMenu(d.products); cb0(d); paintCart(); };
-  let c = null; try { c = JSON.parse(localStorage.getItem("al_catalog")); } catch (e) {}
-  if (c && c.products) cb(c);
-  fetch(C.scriptUrl + "?action=catalog").then(r => r.json()).then(d => {
-    if (!d.ok) throw 0; try { localStorage.setItem("al_catalog", JSON.stringify(d)); } catch (e) {} cb(d);
-  }).catch(() => { if (!c) cb({ products: [], materials: [] }); });
+    const cb = d => { window.CAT = d;
+        fillMenu(d.products);
+        cb0(d);
+        paintCart(); };
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem("al_catalog")); } catch (e) {}
+    if (c && c.products) cb(c);
+    fetch(C.scriptUrl + "?action=catalog").then(r => r.json()).then(d => {
+        if (!d.ok) throw 0;
+        try { localStorage.setItem("al_catalog", JSON.stringify(d)); } catch (e) {}
+        cb(d);
+    }).catch(() => { if (!c) cb({ products: [], materials: [] }); });
 }
 
 // Header, footer, WhatsApp button
@@ -52,22 +90,44 @@ $("#ftr").innerHTML = `<p><b>ATELIER LUXE</b></p><p>WhatsApp: <a href="${WA}">${
 document.body.insertAdjacentHTML("beforeend", `<a class="fab" href="${WA}" aria-label="Chat on WhatsApp" target="_blank" rel="noopener">WA</a>`);
 // ---- Cart panel: slides in from the right. There is no checkout: the order is sent to us on WhatsApp (or email). ----
 document.body.insertAdjacentHTML("beforeend", `<div class="dov" id="cov"></div><aside class="drawer" id="cartp" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Your cart"><div class="dhd"><h2>Your cart</h2><button class="dx" id="cclose" aria-label="Close">&times;</button></div><div class="db" id="cbody"></div><div class="df" id="cfoot"></div></aside>`);
-function openCart() { $("#cartp").classList.add("open"); $("#cov").classList.add("on"); $("#cartp").setAttribute("aria-hidden", "false"); document.body.style.overflow = "hidden"; paintCart(); $("#cclose").focus(); }
-function closeCart() { $("#cartp").classList.remove("open"); $("#cov").classList.remove("on"); $("#cartp").setAttribute("aria-hidden", "true"); document.body.style.overflow = ""; }
-$("#cartb").onclick = openCart; $("#cclose").onclick = closeCart; $("#cov").onclick = closeCart;
+
+function openCart() { $("#cartp").classList.add("open");
+    $("#cov").classList.add("on");
+    $("#cartp").setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    paintCart();
+    $("#cclose").focus(); }
+
+function closeCart() { $("#cartp").classList.remove("open");
+    $("#cov").classList.remove("on");
+    $("#cartp").setAttribute("aria-hidden", "true");
+    document.body.style.overflow = ""; }
+$("#cartb").onclick = openCart;
+$("#cclose").onclick = closeCart;
+$("#cov").onclick = closeCart;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#cartp").classList.contains("open")) closeCart(); });
+
 function orderMsg(L, sub) {
-  const links = [...new Set(L.map(l => l.p.id))].map(id => location.origin + "/product/" + enc(id));
-  return "Hello Atelier Luxe, I would like to place this order:\n" + L.map((l, i) => `${i + 1}. ${l.p.name} (code ${l.p.id})${opts(l.it) ? " - " + opts(l.it) : ""} x${nf(l.it.qty)} @ ${money(l.unit)} = ${money(l.total)}`).join("\n") + `\n\nTotal: ${money(sub)}\n\nProduct links:\n` + links.join("\n");
+    const links = [...new Set(L.map(l => l.p.id))].map(id => location.origin + "/product/" + enc(id));
+    return "Hello Atelier Luxe, I would like to place this order:\n" + L.map((l, i) => `${i + 1}. ${l.p.name} (code ${l.p.id})${opts(l.it) ? " - " + opts(l.it) : ""} x${nf(l.it.qty)} @ ${money(l.unit)} = ${money(l.total)}`).join("\n") + `\n\nTotal: ${money(sub)}\n\nProduct links:\n` + links.join("\n");
 }
+
 function paintCart() {
-  const el = $("#cartp"); if (!el || !el.classList.contains("open")) return;
-  const d = window.CAT, body = $("#cbody"), foot = $("#cfoot");
-  if (!d) { body.innerHTML = '<p class="empty">Loading...</p>'; foot.innerHTML = ""; return; }
-  const L = lines(d);
-  if (!L.length) { body.innerHTML = '<p class="empty">Your cart is empty.</p><p style="text-align:center"><a class="btn line" href="/category.html">Browse leather wear</a></p>'; foot.innerHTML = ""; return; }
-  const sub = L.reduce((a, l) => a + l.total, 0), bad = L.some(l => !l.ok), msg = orderMsg(L.filter(l => l.ok), sub), off = bad ? 'aria-disabled="true" style="opacity:.5;pointer-events:none"' : "";
-  body.innerHTML = L.map(l => `<div class="line-i"><div class="ph">${l.img ? img(l.img, l.p ? l.p.name : "", 150, 150) : ""}</div><div><h3>${l.p ? `<a href="${pUrl(l.p.id)}">${esc(l.p.name)}</a>` : "Item no longer listed"}</h3>${opts(l.it) ? `<p class="small" style="margin:0">${esc(opts(l.it))}</p>` : ""}${l.ok ? `<span class="pr"><b>${money(l.unit)}</b> per piece</span>` : `<p class="bad-l">${esc(l.why)}</p>`}${l.p ? qtyCtl(l.k, l.it.qty) : ""}<button class="rm" data-r="${l.k}">Remove</button></div></div>`).join("");
+    const el = $("#cartp");
+    if (!el || !el.classList.contains("open")) return;
+    const d = window.CAT,
+        body = $("#cbody"),
+        foot = $("#cfoot");
+    if (!d) { body.innerHTML = '<p class="empty">Loading...</p>';
+        foot.innerHTML = ""; return; }
+    const L = lines(d);
+    if (!L.length) { body.innerHTML = '<p class="empty">Your cart is empty.</p><p style="text-align:center"><a class="btn line" href="/category.html">Browse leather wear</a></p>';
+        foot.innerHTML = ""; return; }
+    const sub = L.reduce((a, l) => a + l.total, 0),
+        bad = L.some(l => !l.ok),
+        msg = orderMsg(L.filter(l => l.ok), sub),
+        off = bad ? 'aria-disabled="true" style="opacity:.5;pointer-events:none"' : "";
+    body.innerHTML = L.map(l => `<div class="line-i"><div class="ph">${l.img ? img(l.img, l.p ? l.p.name : "", 150, 150) : ""}</div><div><h3>${l.p ? `<a href="${pUrl(l.p.id)}">${esc(l.p.name)}</a>` : "Item no longer listed"}</h3>${opts(l.it) ? `<p class="small" style="margin:0">${esc(opts(l.it))}</p>` : ""}${l.ok ? `<span class="pr"><b>${money(l.unit)}</b> per piece</span>` : `<p class="bad-l">${esc(l.why)}</p>`}${l.p ? qtyCtl(l.k, l.it.qty) : ""}<button class="rm" data-r="${l.k}">Remove</button></div></div>`).join("");
   foot.innerHTML = `<div class="tot"><span>Total</span><span>${money(sub)}</span></div><p class="small">${esc(C.shippingNote)} ${esc(C.paymentNote)}</p><div class="btns2"><a class="btn" ${off} href="/checkout.html">Place order</a><a class="btn line" ${off} href="${WA}?text=${enc(msg)}" target="_blank" rel="noopener">Send order on WhatsApp instead</a></div>`;
   wireQty(body, (k, n) => { const c = getCart(); c[+k].qty = n; setCart(c); }, 1);
   $$("[data-r]", body).forEach(b => b.onclick = () => { const c = getCart(); c.splice(+b.dataset.r, 1); setCart(c); });
