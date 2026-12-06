@@ -1,54 +1,95 @@
 // Atelier Luxe - shared script. Contact details and texts come from CFG (js/config.js).
-const C = window.CFG, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const C = window.CFG,
+    $ = (s, r = document) => r.querySelector(s),
+    $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const enc = encodeURIComponent, page = document.body.dataset.page, WA = "https://wa.me/" + C.whatsapp;
+const enc = encodeURIComponent,
+    page = document.body.dataset.page,
+    WA = "https://wa.me/" + C.whatsapp;
 const qs = k => new URLSearchParams(location.search).get(k) || "";
-const src = u => /^(https?:|\/)/i.test(u) ? u : "/" + u;                    // sheet value -> image path
+const src = u => /^(https?:|\/)/i.test(u) ? u : "/" + u; // sheet value -> image path
 const abs = u => /^https?:/i.test(u) ? u : location.origin + src(u);
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); // "Leather Jackets" -> leather-jackets
 const local = /^(localhost|127\.|192\.168\.)/.test(location.hostname);
 const pUrl = id => local ? "/product.html?id=" + enc(id) : "/product/" + enc(id);
 const cats = l => [...new Set(l.map(p => p.category).filter(Boolean))];
 // ---- Prices (US dollars) and cart. The price per piece depends on the TOTAL pieces of that product (all colours and sizes). ----
-const money = n => C.currency + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), nf = n => Number(n).toLocaleString("en-US");
-const tiersOf = p => p.tiers || [], minQ = p => tiersOf(p).length ? tiersOf(p)[0].qty : 1, hasPrice = p => tiersOf(p).length > 0;
-function unitFor(p, q) { const t = tiersOf(p); if (!t.length || q < t[0].qty) return 0; let u = 0; t.forEach(x => { if (q >= x.qty) u = x.price; }); return u; }
+const money = n => C.currency + Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    nf = n => Number(n).toLocaleString("en-US");
+const tiersOf = p => p.tiers || [],
+    minQ = p => tiersOf(p).length ? tiersOf(p)[0].qty : 1,
+    hasPrice = p => tiersOf(p).length > 0;
+
+function unitFor(p, q) { const t = tiersOf(p); if (!t.length || q < t[0].qty) return 0; let u = 0;
+    t.forEach(x => { if (q >= x.qty) u = x.price; }); return u; }
 const getCart = () => { try { return JSON.parse(localStorage.getItem("al_cart")) || []; } catch (e) { return []; } };
-const badge = () => { const n = getCart().reduce((a, x) => a + x.qty, 0); $$(".cartn").forEach(e => { e.textContent = n; e.hidden = !n; }); const b = $("#cartb"); if (b) b.hidden = !n; }; // the Cart button only shows when the cart has items
-const setCart = c => { try { localStorage.setItem("al_cart", JSON.stringify(c)); } catch (e) {} badge(); paintCart(); };
+const badge = () => { const n = getCart().reduce((a, x) => a + x.qty, 0);
+    $$(".cartn").forEach(e => { e.textContent = n;
+        e.hidden = !n; }); const b = $("#cartb"); if (b) b.hidden = !n; }; // the Cart button only shows when the cart has items
+const setCart = c => { try { localStorage.setItem("al_cart", JSON.stringify(c)); } catch (e) {}
+    badge();
+    paintCart(); };
 const opts = it => [it.color, it.size ? "Size " + it.size : ""].filter(Boolean).join(", ");
+
 function lines(d) {
-  const cart = getCart(), tot = {}; cart.forEach(x => tot[x.id] = (tot[x.id] || 0) + x.qty);
-  return cart.map((x, k) => { const it = { id: x.id, color: x.color || "", size: x.size || "", qty: x.qty };
-    const p = d.products.find(y => y.id === it.id), col = p && p.colors.find(c => c.name === it.color), q = tot[it.id], u = p ? unitFor(p, q) : 0; let why = "";
-    if (!p || !hasPrice(p) || (p.colors.length && !col) || (p.sizes.length && !p.sizes.includes(it.size))) why = "No longer available. Please remove it.";
-    else if (!u) why = `Minimum order for this product is ${nf(minQ(p))} pieces (you have ${nf(q)}).`;
-    return { it, k, p, ok: !why, why, unit: u, img: (col && col.images[0]) || (p && p.images[0]) || "", total: why ? 0 : u * it.qty }; });
+    const cart = getCart(),
+        tot = {};
+    cart.forEach(x => tot[x.id] = (tot[x.id] || 0) + x.qty);
+    return cart.map((x, k) => {
+        const it = { id: x.id, color: x.color || "", size: x.size || "", qty: x.qty };
+        const p = d.products.find(y => y.id === it.id),
+            col = p && p.colors.find(c => c.name === it.color),
+            q = tot[it.id],
+            u = p ? unitFor(p, q) : 0;
+        let why = "";
+        if (!p || !hasPrice(p) || (p.colors.length && !col) || (p.sizes.length && !p.sizes.includes(it.size))) why = "No longer available. Please remove it.";
+        else if (!u) why = `Minimum order for this product is ${nf(minQ(p))} pieces (you have ${nf(q)}).`;
+        return { it, k, p, ok: !why, why, unit: u, img: (col && col.images[0]) || (p && p.images[0]) || "", total: why ? 0 : u * it.qty };
+    });
 }
 // Quantity control: - [number] + . wireQty calls cb(key, newNumber)
 const qtyCtl = (k, v) => `<div class="qty" data-k="${esc(k)}"><button type="button" data-d="-1" aria-label="Decrease">-</button><input inputmode="numeric" aria-label="Quantity" value="${v}"><button type="button" data-d="1" aria-label="Increase">+</button></div>`;
-function wireQty(root, cb, min) { $$(".qty", root).forEach(q => { const k = q.dataset.k, inp = $("input", q);
-  const set = n => { n = Math.max(min, Math.min(100000, parseInt(n, 10) || 0)); inp.value = n; cb(k, n); };
-  $$("button", q).forEach(b => b.onclick = () => set((parseInt(inp.value, 10) || 0) + (+b.dataset.d)));
-  inp.onchange = () => set(inp.value); inp.onfocus = () => inp.select(); }); }
+
+function wireQty(root, cb, min) {
+    $$(".qty", root).forEach(q => {
+        const k = q.dataset.k,
+            inp = $("input", q);
+        const set = n => { n = Math.max(min, Math.min(100000, parseInt(n, 10) || 0));
+            inp.value = n;
+            cb(k, n); };
+        $$("button", q).forEach(b => b.onclick = () => set((parseInt(inp.value, 10) || 0) + (+b.dataset.d)));
+        inp.onchange = () => set(inp.value);
+        inp.onfocus = () => inp.select();
+    });
+}
 const img = (u, alt, w, h, eager) => `<img src="${esc(src(u))}" alt="${esc(alt)}" width="${w}" height="${h}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async" onerror="this.remove()">`;
 // If a category square has no picture of its own, use the first product picture of that category instead.
-function tfb(i) { const f = i.dataset.fb; if (f) { i.removeAttribute("data-fb"); i.src = f; } else i.remove(); }
+function tfb(i) { const f = i.dataset.fb; if (f) { i.removeAttribute("data-fb");
+        i.src = f; } else i.remove(); }
 
 // Catalog: the saved copy shows instantly, fresh data replaces it.
 function loadCatalog(cb0) {
-  const cb = d => { window.CAT = d; fillMenu(d.products); common(d); cb0(d); paintCart(); };
-  let c = null; try { c = JSON.parse(localStorage.getItem("al_catalog")); } catch (e) {}
-  if (c && c.products) cb(c);
-  fetch(C.scriptUrl + "?action=catalog").then(r => r.json()).then(d => {
-    if (!d.ok) throw 0; try { localStorage.setItem("al_catalog", JSON.stringify(d)); } catch (e) {} cb(d);
-  }).catch(() => { if (!c) cb({ products: [], materials: [] }); });
+    const cb = d => { window.CAT = d;
+        fillMenu(d.products);
+        common(d);
+        cb0(d);
+        paintCart(); };
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem("al_catalog")); } catch (e) {}
+    if (c && c.products) cb(c);
+    fetch(C.scriptUrl + "?action=catalog").then(r => r.json()).then(d => {
+        if (!d.ok) throw 0;
+        try { localStorage.setItem("al_catalog", JSON.stringify(d)); } catch (e) {}
+        cb(d);
+    }).catch(() => { if (!c) cb({ products: [], materials: [] }); });
 }
 
 // Header, footer, WhatsApp button
 const home = page === "home";
 $("#hdr").outerHTML = `<header><div class="bar"><a class="logo" href="/">ATELIER LUXE</a><div class="hr"><nav id="nav"><button class="x" id="cl" aria-label="Close menu">&times;</button>${home ? '<span class="cur" aria-current="page">Home</span>' : '<a href="/">Home</a>'}<div class="hs" id="hs"><button class="cb" id="cb" aria-expanded="false" aria-haspopup="true">Leather Wear <span class="chev"></span></button><div class="sub" id="catmenu"></div></div><a href="/unit.html">Our Unit</a><a href="/materials.html">Materials</a><a href="/contact.html">Contact</a></nav><a class="qbtn" href="/quote.html"><span class="ql">Request Quote</span><span class="qs">Quote</span></a><button class="cartl" id="cartb" aria-label="Open cart" hidden>Cart <b class="cartn">0</b></button><button class="bg" id="bg" aria-label="Open menu">Menu</button></div></div></header>`;
-const S = window.SITE || {}, addr = S.address || C.address || "", mapUrl = S.mapUrl || (addr ? "https://www.google.com/maps/search/?api=1&query=" + enc(addr) : "");
+const S = window.SITE || {},
+    addr = S.address || C.address || "",
+    mapUrl = S.mapUrl || (addr ? "https://www.google.com/maps/search/?api=1&query=" + enc(addr) : "");
 $("#ftr").innerHTML = `<div class="fi"><div><a class="flogo" href="/">ATELIER LUXE</a><p class="slogan">${esc(S.slogan || "Leather goods for B2B buyers.")}</p><p class="fa">${esc(S.about || "")}</p></div>
 <div><h3>Quick links</h3><a href="/">Home</a><a href="/category.html">Leather Wear</a><a href="/unit.html">Our Unit</a><a href="/materials.html">Materials</a><a href="/quote.html">Request Quote</a><a href="/contact.html">Contact</a></div>
 <div><h3>B2B and policies</h3><a href="/policies.html#b2b">B2B orders</a><a href="/policies.html#shipping">Shipping and delivery</a><a href="/policies.html#payment">Payment</a><a href="/policies.html#refunds">Refunds and returns</a><a href="/policies.html#privacy">Privacy</a></div>

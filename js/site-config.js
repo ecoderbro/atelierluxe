@@ -7,9 +7,9 @@ window.SITE = {
     hours: "", // optional, for example "Mon to Sat, 9am to 6pm"
     bar: " B2B enquiries welcome.", // text at the bottom right of the footer
     social: [
-        { name: "Instagram", url: "A look at the machines in our working unit." },
+        { name: "Instagram", url: "https://www.instagram.com/atelierluxe.live/" },
         { name: "Facebook", url: "A look inside the rooms of our working unit." },
-        { name: "Tiktok", url: "More of our working unit." },
+        { name: "Tiktok", url: "https://www.tiktok.com/@atelierluxe.live?_r=1&_t=ZS-9By6lZsSPVx" },
         { name: "LinkedIn", url: "More of our working unit." },
 
     ], // optional, for example [{ name: "Instagram", url: "https://instagram.com/yourpage" }]

@@ -19,7 +19,7 @@ window.SOCIAL = {
     showWhatsApp: false,
     links: [
         { name: "Instagram", handle: "@yourpage", url: "https://www.instagram.com/atelierluxe.live/", icon: "images/categories/appicon/i.jpg" },
-        { name: "Facebook", handle: "@yourpage", url: "https://share.google/E4M73z6iriUWtcTBI", icon: "images/categories/appicon/f.jpg" },
+        { name: "Facebook", handle: "@yourpage", url: "", icon: "images/categories/appicon/f.jpg" },
         { name: "LinkedIn", handle: "/company/yourpage", url: "", icon: "images/categories/appicon/l.jpg" },
         { name: "Pinterest", handle: "@yourpage", url: "", icon: "images/categories/appicon/p.jpg" },
         { name: "TikTok", handle: "@yourpage", url: "https://www.tiktok.com/@atelierluxe.live?_r=1&_t=ZS-9By6lZsSPVx", icon: "images/categories/appicon/tk.jpg" },

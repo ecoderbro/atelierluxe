@@ -9,14 +9,14 @@
 //   * To add a row (for example "Branch code"), copy one line and change the label. Every line ends with a comma.
 // ============================================================================
 window.BANK = {
-  headline: "Make an online deposit for a quicker reply",
-  note: "After the deposit, please send the payment receipt on WhatsApp together with your order number.",
-  details: [
-    { label: "Bank name",        value: "" },
-    { label: "Account title",    value: "" },
-    { label: "Account number",   value: "" },
-    { label: "IBAN",             value: "" },
-    { label: "SWIFT / BIC code", value: "" },
-    { label: "Branch / address", value: "" }
-  ]
+    headline: "Make an online deposit for a quicker reply",
+    note: "After the deposit, please send the payment receipt on WhatsApp together with your order number.",
+    details: [
+        { label: "Bank name", value: "Habib Bank Limited" },
+        { label: "Account title", value: "Muhammad Adil " },
+        { label: "Account number", value: "05667901348503" },
+        { label: "IBAN", value: "PK77HABB0005667901348503" },
+        { label: "SWIFT / BIC code", value: "" },
+        { label: "Branch / address", value: "8PW3+MC9, near HBL, Chawinda" }
+    ]
 };
