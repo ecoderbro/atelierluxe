@@ -14,6 +14,9 @@ window.SITE = {
 
     ], // optional, for example [{ name: "Instagram", url: "https://instagram.com/yourpage" }]
     // Texts on the Policies page. Leave a value empty to use the default text. Replace the shipping and refund texts with your real terms.
+    // HERO PICTURE SIZE (home page). Both lines are optional.
+    heroMaxHeight: 68, // the hero is never taller than this percent of the screen height. Lower = smaller (try 55), higher = bigger (try 80)
+    heroFit: "contain", // "contain" = the whole picture always shows (dark bars at the sides on wide screens). "cover" = the picture fills the width and the top and bottom are trimmed a little
     policies: {
         b2b: `Atelier Luxe operates primarily on a Business-to-Business (B2B) basis, serving wholesalers, retailers, fashion brands, distributors, and private-label businesses worldwide.
 

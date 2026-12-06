@@ -188,7 +188,8 @@ function bankHtml() {
 function common(d) {
   const main = $("#cmain"); if (!main) return;
   const Hm = window.HOME || {}, p = {};
-  if (page !== "checkout" && Hm.customTitle) p.custom = `<section class="custom"><div class="wrap"><div class="cgrid"><div class="utxt"><h2>${esc(Hm.customTitle)}</h2><p>${esc(Hm.customText || "")}</p><a class="btn" href="/quote.html">${esc(Hm.customButton || "Request a quote")}</a></div><div class="cpics">${[1, 2, 3, 4].map(i => `<div class="cp"><img src="/images/custom/custom-${i}.jpg" alt="" width="400" height="300" loading="lazy" onerror="this.parentNode.remove()"></div>`).join("")}</div></div></div></section>`;
+  const cps = Array.isArray(Hm.customPictures) ? Hm.customPictures : [1, 2, 3, 4].map(i => "images/custom/custom-" + i + ".jpg");   // picture list from home-config.js
+  if (page !== "checkout" && Hm.customTitle) p.custom = `<section class="custom"><div class="wrap"><div class="cgrid"><div class="utxt"><h2>${esc(Hm.customTitle)}</h2><p>${esc(Hm.customText || "")}</p><a class="btn" href="/quote.html">${esc(Hm.customButton || "Request a quote")}</a></div><div class="cpics">${cps.slice(0, 8).map(u => `<div class="cp"><img src="${esc(src(u))}" alt="" width="400" height="300" loading="lazy" onerror="this.parentNode.remove()"></div>`).join("")}</div></div></div></section>`;
   const ml = d ? (d.materials || []).slice(0, 4) : [];
   if ((page === "home" || page === "unit") && Hm.materialsTitle && ml.length) p.mat = `<section class="matp"><div class="wrap"><h2 class="sec">${esc(Hm.materialsTitle)}</h2><div class="grid">${ml.map(m => `<a class="card rv" href="/material.html?id=${enc(m.id)}"><div class="ph">${m.images[0] ? img(m.images[0], m.name, 400, 500) : ""}</div><div class="cb2"><h3>${esc(m.name)}</h3><p class="cat">${esc(m.short)}</p></div></a>`).join("")}</div><p style="text-align:center;margin-top:18px"><a class="btn line" href="/materials.html">View all materials</a></p></div></section>`;
   if (page === "home") {
@@ -259,6 +260,16 @@ if (page === "home") {
   });
 }
 
+// Numbered page links under a product list: Previous 1 2 3 4 ... Next. Other parts of the web address (category, section) are kept.
+function pagerHtml(pg, pages, total, per) {
+  if (pages < 2) return "";
+  const u = n => { const q = new URLSearchParams(location.search); if (n > 1) q.set("page", n); else q.delete("page"); const t = q.toString(); return location.pathname + (t ? "?" + t : ""); };
+  const nums = pages <= 7 ? Array.from({ length: pages }, (_, i) => i + 1) : [...new Set([1, pages, pg - 2, pg - 1, pg, pg + 1, pg + 2].filter(n => n >= 1 && n <= pages))].sort((a, b) => a - b);
+  let out = "", last = 0;
+  nums.forEach(n => { if (n - last > 1) out += '<span class="gap">&hellip;</span>'; out += n === pg ? `<span class="cur" aria-current="page">${n}</span>` : `<a href="${u(n)}" aria-label="Page ${n}">${n}</a>`; last = n; });
+  return `<p class="pcount">Showing ${(pg - 1) * per + 1}-${Math.min(pg * per, total)} of ${total} products</p><div class="plinks">${pg > 1 ? `<a class="pn" href="${u(pg - 1)}">Previous</a>` : ""}${out}${pg < pages ? `<a class="pn" href="${u(pg + 1)}">Next</a>` : ""}</div>`;
+}
+
 // ---------------- CATEGORY PAGE (with left sidebar, drawer on phones) ----------------
 if (page === "category") {
   const c = qs("c"), sec = qs("sec"), secName = sec === "_none" ? "More" : sec;
@@ -272,7 +283,11 @@ if (page === "category") {
         : `<div class="sk">${cats(d.products).map(x => `<a class="${x === c ? "on" : ""}" href="${catLink(x, "")}">${esc(x)} <small>(${n(d.products, x)})</small></a>`).join("")}</div>`);
     $("#sx").onclick = closeS;
     const l = d.products.filter(p => (!c || p.category === c) && secMatch(p, sec));
-    $("#grid").innerHTML = l.map((p, i) => card(p, i < 3)).join(""); $("#empty").hidden = l.length > 0; reveal();
+    // Pagination: 15 products per page (change it with productsPerPage in js/site-config.js), then numbered links
+    const per = parseInt((window.SITE || {}).productsPerPage, 10) || 15, pages = Math.max(1, Math.ceil(l.length / per)), pg = Math.min(Math.max(parseInt(qs("page"), 10) || 1, 1), pages);
+    $("#grid").innerHTML = l.slice((pg - 1) * per, pg * per).map((p, i) => card(p, i < 3)).join(""); $("#empty").hidden = l.length > 0;
+    if (!$("#pager")) $("#grid").insertAdjacentHTML("afterend", '<nav class="pager" id="pager" aria-label="Pages"></nav>');
+    $("#pager").innerHTML = pagerHtml(pg, pages, l.length, per); reveal();
   });
 }
 

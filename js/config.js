@@ -19,7 +19,7 @@ window.CFG = {
     refundNote: "We share the refund terms with you when we confirm your order.",
 
     // The slim strip under the hero picture (the product / category / material counts are added automatically).
-    trust: ["100% Trusted", "B2B enquiries welcome", "Chat with us directly on WhatsApp"],
+    trust: ["100% Trusted", "B2B and Retail enquiries welcome", "Chat with us directly on WhatsApp"],
 
     // Heading and line above the category boxes on the home page.
     collectionsTitle: "Our Collections",
@@ -36,11 +36,11 @@ window.CFG = {
     //           Best size: square, 600 x 600 px, under 100 KB.
     // ------------------------------------------------------------------------
     features: [
-        { title: "Browse the catalogue", text: "See every product with its pictures and details.", image: "images/features/feature-1.jpg" },
-        { title: "Learn about materials", text: "Read about materials on our Materials page.", image: "images/features/feature-2.jpg" },
-        { title: "B2B orders", text: "B2B enquiries are welcome.", image: "images/features/feature-3.jpg" },
-        { title: "Chat on WhatsApp", text: "Message us directly and quote the product code.", image: "images/features/feature-4.jpg" },
-        { title: "Contact us", text: "Reach us on WhatsApp or by email for details.", image: "images/features/feature-5.jpg" }
+        { title: "Browse the catalogue", text: "See every product with its pictures and details.", image: "images/categories/customPictures/how-1.jpg" },
+        { title: "Learn about materials", text: "Read about materials on our Materials page.", image: "images/categories/customPictures/how-2.jpg" },
+        { title: "B2B orders", text: "B2B enquiries are welcome.", image: "images/categories/customPictures/how-3.jpg" },
+        { title: "Chat on WhatsApp", text: "Message us directly and quote the product code.", image: "images/categories/customPictures/how-4.jpg" },
+        { title: "Contact us", text: "Reach us on WhatsApp or by email for details.", image: "images/categories/customPictures/how-5.jpg" }
     ],
 
     // ------------------------------------------------------------------------
@@ -56,9 +56,9 @@ window.CFG = {
     whyTitle: "Why choose Atelier Luxe",
     whyImage: "images/why-bg.jpg",
     why: [
-        { title: "Direct contact", text: "Chat with us directly on WhatsApp.", image: "1.jpg" },
-        { title: "Product codes", text: "Every product has its own code to quote when you message us.", image: "2.jpg" },
-        { title: "Clear details", text: "Pictures and details on every product page.", image: "3.jpg" },
-        { title: "Bulk enquiries", text: "B2B enquiries welcome.", image: "4.jpg" }
+        { title: "Direct contact", text: "Chat with us directly on WhatsApp.", image: "images/categories/customPictures/feature-1.jpg" },
+        { title: "Product codes", text: "Every product has its own code to quote when you message us.", image: "images/categories/customPictures/feature-2.jpg" },
+        { title: "Clear details", text: "Pictures and details on every product page.", image: "images/categories/customPictures/feature-3.jpg" },
+        { title: "Bulk enquiries", text: "B2B enquiries welcome.", image: "images/categories/customPictures/feature-4.jpg" }
     ]
 };
