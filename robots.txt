@@ -1,2 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /checkout.html
+Disallow: /order-success.html
+
+# Change the address below if your main address is without www (for example https://atelierluxe.live/sitemap.xml)
+Sitemap: https://www.atelierluxe.live/sitemap.xml

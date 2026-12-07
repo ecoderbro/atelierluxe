@@ -247,9 +247,9 @@ if (page === "home") {
 }
 
 // Numbered page links under a product list: Previous 1 2 3 4 ... Next. Other parts of the web address (category, section) are kept.
-function pagerHtml(pg, pages, total, per) {
+function pagerHtml(pg, pages, total, per, hash) {
   if (pages < 2) return "";
-  const u = n => { const q = new URLSearchParams(location.search); if (n > 1) q.set("page", n); else q.delete("page"); const t = q.toString(); return location.pathname + (t ? "?" + t : ""); };
+  const u = n => { const q = new URLSearchParams(location.search); if (n > 1) q.set("page", n); else q.delete("page"); const t = q.toString(); return location.pathname + (t ? "?" + t : "") + (hash || ""); };
   const nums = pages <= 7 ? Array.from({ length: pages }, (_, i) => i + 1) : [...new Set([1, pages, pg - 2, pg - 1, pg, pg + 1, pg + 2].filter(n => n >= 1 && n <= pages))].sort((a, b) => a - b);
   let out = "", last = 0;
   nums.forEach(n => { if (n - last > 1) out += '<span class="gap">&hellip;</span>'; out += n === pg ? `<span class="cur" aria-current="page">${n}</span>` : `<a href="${u(n)}" aria-label="Page ${n}">${n}</a>`; last = n; });
@@ -295,12 +295,15 @@ if (page === "product") {
     const totalQ = () => Object.values(Q).reduce((a, o) => a + Object.values(o).reduce((b, n) => b + n, 0), 0);
     const tierBox = t.length ? `<div class="tiers">${t.map((x, i) => `<div class="tr"><b>${money(x.price)}</b><span>${i + 1 < t.length ? nf(x.qty) + "-" + nf(t[i + 1].qty - 1) : "&ge; " + nf(x.qty)} pieces</span></div>`).join("")}</div>${t[0].qty > 1 ? `<p class="small">Minimum order: ${nf(t[0].qty)} pieces of this product.</p>` : ""}` : '<p class="note">Contact us on WhatsApp for the price.</p>';
     const btns = `${canBuy ? '<button class="btn js-atc">Add to cart</button>' : ""}<a class="btn ${canBuy ? "line" : "wa"}" href="${waLink}" target="_blank" rel="noopener">Chat on WhatsApp</a>`;
+    // "More from this category": 20 products per page (change it with relatedPerPage in js/site-config.js) with page numbers below
+    const sameAll = d.products.filter(x => x.category === p.category && x.id !== p.id), rper = parseInt((window.SITE || {}).relatedPerPage, 10) || 20, rpages = Math.max(1, Math.ceil(sameAll.length / rper)), rpg = Math.min(Math.max(parseInt(qs("page"), 10) || 1, 1), rpages);
+    const moreHtml = sameAll.length ? `<section id="more" class="morep"><h2 class="sec" style="margin-top:36px">More from ${esc(p.category)}</h2><div class="grid" style="margin-top:14px">${sameAll.slice((rpg - 1) * rper, rpg * rper).map(x => card(x)).join("")}</div><nav class="pager" aria-label="Pages">${pagerHtml(rpg, rpages, sameAll.length, rper, "#more")}</nav></section>` : "";
     const sizeChart = p.descriptionImage ? `<div class="size"><h2 class="sec" style="text-align:left">Size chart / details</h2><div class="zm" data-z="2"><img id="si" src="${esc(src(p.descriptionImage))}" alt="Size chart for ${esc(p.name)}" loading="lazy" onerror="this.closest('.size').remove()"></div></div>` : "";
     const descHtml = p.description ? `<h2 class="sec" style="text-align:left;margin-top:30px">Description</h2><div class="desc ${long ? "clamp" : ""}" id="ds">${esc(p.description)}</div>${long ? '<button class="more" id="mr">Read more</button>' : ""}` : "";
     pv.innerHTML = `<div class="pgrid"><div><div id="gal"></div>${sizeChart}</div><div><a class="tag" href="/category.html?c=${enc(p.category)}">${esc(p.category)}</a>${p.section ? `<a class="tag" href="/category.html?sec=${enc(p.section)}">${esc(p.section)}</a>` : ""}<h1 class="pname">${esc(p.name)}</h1><p class="pcode">Product code: <b>${esc(p.id)}</b></p>${tierBox}<div id="swb"></div><div id="szb"></div>
 <div class="prot"><h3>Shipping and order protection</h3><div class="pi"><b>Shipping</b><span>${esc(C.shippingNote)}</span></div><div class="pi"><b>Payment</b><span>${esc(C.paymentNote)}</span></div><div class="pi"><b>Guaranteed delivery</b><span>${esc(C.guaranteeNote)}</span></div><div class="pi"><b>Refund policy</b><span>${esc(C.refundNote)}</span></div>
 <div class="btns2">${btns}<a class="btn line" href="/quote.html?product=${enc(p.id)}">Request a quote for this product</a><a class="btn line" href="${mail}">Email us</a></div></div>${descHtml}</div></div>
-${(() => { const same = d.products.filter(x => x.category === p.category && x.id !== p.id); return same.length ? `<h2 class="sec" style="margin-top:36px">More from ${esc(p.category)}</h2><div class="grid" style="margin-top:14px">${same.map(x => card(x)).join("")}</div>` : ""; })()}`;
+${moreHtml}`;
     $("#stickyBar").hidden = false; $("#stickyBar").innerHTML = btns;
     document.body.insertAdjacentHTML("beforeend", `<div class="dov" id="dov"></div><aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Select variations and quantity"><div class="dhd"><h2>Select variations and quantity</h2><button class="dx" id="dx" aria-label="Close">&times;</button></div><div class="db" id="db"></div><div class="df" id="df"></div></aside>`);
     if ($("#mr")) $("#mr").onclick = () => { $("#ds").classList.toggle("clamp"); $("#mr").textContent = $("#ds").classList.contains("clamp") ? "Read more" : "Show less"; };
@@ -353,6 +356,7 @@ ${(() => { const same = d.products.filter(x => x.category === p.category && x.id
     const ld = document.createElement("script"); ld.type = "application/ld+json";
     ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id, category: p.category, description: p.description, image: p.images.map(abs), url: link });
     document.head.appendChild(ld); reveal();
+    if (location.hash === "#more") { const mo = $("#more"); if (mo) mo.scrollIntoView(); }   // coming back from a page number link
   });
 }
 
