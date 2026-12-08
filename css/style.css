@@ -261,3 +261,7 @@ footer .fi a,footer .fi a.flogo,footer h3,.slogan{color:#fff}footer .fa{color:#b
 /* Social slider: drag with the mouse, swipe with a finger (it also moves slowly by itself) */
 .marq{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;cursor:grab}.marq::-webkit-scrollbar{display:none}
 .marq.drag{cursor:grabbing;user-select:none}.mtrack{animation:none}.sc{-webkit-user-drag:none;user-select:none}
+
+/* FIX: on phones the page-number bar (<nav class="pager">) was caught by the slide-in menu rule "nav{position:fixed;transform:translateX(105%)}" and sat off-screen.
+   This puts it back in the normal page flow on phones only. Desktop is untouched, and the header menu (#nav) is not affected. */
+@media(max-width:800px){nav.pager{position:static;top:auto;right:auto;bottom:auto;width:auto;max-width:none;background:none;box-shadow:none;display:block;padding:0;transform:none;transition:none;overflow:visible;z-index:auto}}

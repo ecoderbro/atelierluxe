@@ -9,7 +9,7 @@ window.CFG = {
     email: "atelierluxe.live@gmail.com",
     address: "City Chawinda Old Zafarwal Road , Tehsil Pasrur, District Sialkot", // leave empty to hide the address (the footer location is set in js/site-config.js)
     scriptUrl: "https://script.google.com/macros/s/AKfycbyk5Ogf51kIsvFDyLO7uBsDIXVJmYPPVG3NtugXSg_-Nij8PMhXkUyuLBcPUkjxnr30/exec", // your Google Apps Script web app URL
-    tagline: "Your Design Our Craftmanship", // the line under the name in the hero picture
+    tagline: "Your Design Our Craftsmanship", // the line under the name in the hero picture
     currency: "$", // prices are shown in US dollars
 
     // Text of the "Shipping and order protection" box on every product page. Replace with your real terms.

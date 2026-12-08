@@ -30,7 +30,7 @@ window.QUOTE = {
         { q: "How is the price decided?", a: "The price per piece depends on the quantity. Product pages show the price per piece for each quantity range. For custom items we reply with a quote after reading your details." },
         { q: "What should I write in the project details?", a: "Write the materials, colours, sizes, designs or reference pictures you have in mind, and anything else that helps us understand the order." },
         { q: "Can I order samples first?", a: "Write it in your project details and we will reply with the options." },
-        { q: "How does payment work?", a: "70% payment is advance so the production start, And 30% after recieving the product" },
+        { q: "How does payment work?", a: "70% is paid in advance so production can start, and 30% after you receive the product." },
         { q: "How long does production and delivery take?", a: "We confirm the timeline with you when we reply to your request." }
     ]
 };

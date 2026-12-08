@@ -8,9 +8,7 @@ window.SITE = {
     bar: " B2B enquiries welcome.", // text at the bottom right of the footer
     social: [
         { name: "Instagram", url: "https://www.instagram.com/atelierluxe.live/" },
-        { name: "Facebook", url: "A look inside the rooms of our working unit." },
         { name: "Tiktok", url: "https://www.tiktok.com/@atelierluxe.live?_r=1&_t=ZS-9By6lZsSPVx" },
-        { name: "LinkedIn", url: "More of our working unit." },
 
     ], // optional, for example [{ name: "Instagram", url: "https://instagram.com/yourpage" }]
     // Texts on the Policies page. Leave a value empty to use the default text. Replace the shipping and refund texts with your real terms.
