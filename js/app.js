@@ -1,3 +1,4 @@
+// Atelier Luxe app.js, version 20261209a (search this text in the file to check you have the newest one)
 // Atelier Luxe - shared script. Contact details and texts come from CFG (js/config.js).
 const C = window.CFG, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -47,7 +48,7 @@ function loadCatalog(cb0) {
 
 // Header, footer, WhatsApp button
 const home = page === "home";
-$("#hdr").outerHTML = `<header><div class="bar"><a class="logo" href="/">ATELIER LUXE</a><div class="hr"><nav id="nav"><button class="x" id="cl" aria-label="Close menu">&times;</button>${home ? '<span class="cur" aria-current="page">Home</span>' : '<a href="/">Home</a>'}<div class="hs" id="hs"><button class="cb" id="cb" aria-expanded="false" aria-haspopup="true">Leather Wear <span class="chev"></span></button><div class="sub" id="catmenu"></div></div><a href="/unit.html">Our Unit</a><a href="/materials.html">Materials</a><a href="/contact.html">Contact</a></nav><a class="qbtn" href="/quote.html"><span class="ql">Request Quote</span><span class="qs">Quote</span></a><button class="cartl" id="cartb" aria-label="Open cart" hidden>Cart <b class="cartn">0</b></button><button class="bg" id="bg" aria-label="Open menu">Menu</button></div></div></header>`;
+$("#hdr").outerHTML = `<header><div class="bar"><a class="logo" href="/">ATELIER LUXE</a><div class="hr"><nav id="nav"><button class="x" id="cl" aria-label="Close menu">&times;</button>${home ? '<span class="cur" aria-current="page">Home</span>' : '<a href="/">Home</a>'}<div class="hs" id="hs"><button class="cb" id="cb" aria-expanded="false" aria-haspopup="true">Leather Wear <span class="chev"></span></button><div class="sub" id="catmenu" data-nosnippet></div></div><a href="/unit.html">Our Unit</a><a href="/materials.html">Materials</a><a href="/contact.html">Contact</a></nav><a class="qbtn" href="/quote.html"><span class="ql">Request Quote</span><span class="qs">Quote</span></a><button class="cartl" id="cartb" aria-label="Open cart" hidden>Cart <b class="cartn">0</b></button><button class="bg" id="bg" aria-label="Open menu">Menu</button></div></div></header>`;
 const S = window.SITE || {}, addr = S.address || C.address || "", mapUrl = S.mapUrl || (addr ? "https://www.google.com/maps/search/?api=1&query=" + enc(addr) : "");
 $("#ftr").innerHTML = `<div class="fi"><div><a class="flogo" href="/">ATELIER LUXE</a><p class="slogan">${esc(S.slogan || "Leather goods for B2B buyers.")}</p><p class="fa">${esc(S.about || "")}</p></div>
 <div><h3>Quick links</h3><a href="/">Home</a><a href="/category.html">Leather Wear</a><a href="/unit.html">Our Unit</a><a href="/materials.html">Materials</a><a href="/quote.html">Request Quote</a><a href="/contact.html">Contact</a></div>
@@ -203,8 +204,6 @@ function homeExtras(d) {
 // ---------------- HOME ----------------
 if (page === "home") {
   $("#tag").textContent = C.tagline; $("#heroWa").href = WA; $("#heroWa").target = "_blank";
-  { const ld = document.createElement("script"); ld.type = "application/ld+json";   // tells search engines the site name and logo
-    ld.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [{ "@type": "WebSite", name: C.brand, url: location.origin + "/" }, { "@type": "Organization", name: C.brand, url: location.origin + "/", logo: location.origin + "/images/categories/appicon/logo.jpg" }] }); document.head.appendChild(ld); }
   // The slider takes the shape (ratio) of the first picture, so the whole picture shows and it shrinks with the window
   const hv = $(".vp"), setR = i => { if (i && i.naturalWidth) hv.style.setProperty("--hr", i.naturalWidth + "/" + i.naturalHeight); }, h1 = $(".slide img");
   if (h1) { if (h1.complete) setR(h1); else h1.addEventListener("load", () => setR(h1)); }
