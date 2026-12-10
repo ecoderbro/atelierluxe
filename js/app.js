@@ -39,11 +39,13 @@ function tfb(i) { const f = i.dataset.fb; if (f) { i.removeAttribute("data-fb");
 // Catalog: the saved copy shows instantly, fresh data replaces it.
 function loadCatalog(cb0) {
   const cb = d => { window.CAT = d; fillMenu(d.products); common(d); cb0(d); paintCart(); };
-  let c = null; try { c = JSON.parse(localStorage.getItem("al_catalog")); } catch (e) {}
-  if (c && c.products) cb(c);
+  let c = null, raw = ""; try { raw = localStorage.getItem("al_catalog") || ""; c = JSON.parse(raw); } catch (e) {}
+  const had = !!(c && c.products);
+  if (had) cb(c);
   fetch(C.scriptUrl + "?action=catalog").then(r => r.json()).then(d => {
-    if (!d.ok) throw 0; try { localStorage.setItem("al_catalog", JSON.stringify(d)); } catch (e) {} cb(d);
-  }).catch(() => { if (!c) cb({ products: [], materials: [] }); });
+    if (!d.ok) throw 0; const fresh = JSON.stringify(d); try { localStorage.setItem("al_catalog", fresh); } catch (e) {}
+    if (!had || fresh !== raw) cb(d);   // FIX: draw the page again only when the sheet really changed (before, every visit drew it twice and it blinked)
+  }).catch(() => { if (!had) cb({ products: [], materials: [] }); });
 }
 
 // Header, footer, WhatsApp button
@@ -185,6 +187,7 @@ function common(d) {
   const fq = Hm.faq || [];
   if (fq.length) p.faq = `<section class="faq"><div class="wrap narrow"><h2 class="sec">${esc(Hm.faqTitle || "Frequently asked questions")}</h2>${fq.map(f => `<details class="qa"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div></section>`;
   main.innerHTML = (page === "unit" ? ["mat", "custom", "proof", "faq", "cta"] : ["custom", "mat", "proof", "faq", "cta"]).map(k => p[k] || "").join("");
+  if (d) $$(".rv", main).forEach(e => e.classList.add("show"));   // FIX: sections drawn the second time appear at once instead of fading in again (that was the blink)
   const soc = $("#csoc");
   if (!soc.firstChild) { soc.innerHTML = socialHtml(); initMarquee(soc); }
   reveal();

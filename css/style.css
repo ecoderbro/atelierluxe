@@ -265,3 +265,7 @@ footer .fi a,footer .fi a.flogo,footer h3,.slogan{color:#fff}footer .fa{color:#b
 /* FIX: on phones the page-number bar (<nav class="pager">) was caught by the slide-in menu rule "nav{position:fixed;transform:translateX(105%)}" and sat off-screen.
    This puts it back in the normal page flow on phones only. Desktop is untouched, and the header menu (#nav) is not affected. */
 @media(max-width:800px){nav.pager{position:static;top:auto;right:auto;bottom:auto;width:auto;max-width:none;background:none;box-shadow:none;display:block;padding:0;transform:none;transition:none;overflow:visible;z-index:auto}}
+
+/* FIX: keep the line breaks you type in Policies, the FAQ answers (payment/bank details) and the Quote FAQ.
+   Without this the browser joins every line into one block of text. */
+.polx p,.qa p{white-space:pre-line}
