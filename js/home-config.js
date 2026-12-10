@@ -61,9 +61,7 @@ window.HOME = {
           Our payment policy requires a 70% advance payment to confirm your order and begin production. The remaining 30% is payable according to the agreed payment terms before order dispatch.
 
           Bank Details:
-          Bank: HBL (Habib Bank Limited)
-          Account Name: Muhammad Adil
-          IBAN: PK77HABB0005667901348503
+          {{bank}}
 
           Once payment is completed, please share the transaction receipt with our team for verification.
 

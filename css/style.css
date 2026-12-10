@@ -269,3 +269,6 @@ footer .fi a,footer .fi a.flogo,footer h3,.slogan{color:#fff}footer .fa{color:#b
 /* FIX: keep the line breaks you type in Policies, the FAQ answers (payment/bank details) and the Quote FAQ.
    Without this the browser joins every line into one block of text. */
 .polx p,.qa p{white-space:pre-line}
+
+/* Counts and numbers in menus are drawn here (not written in the page text), so Google does not paste them into your search snippet. */
+small[data-t]::after{content:attr(data-t)}

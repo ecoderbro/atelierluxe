@@ -50,6 +50,13 @@ function loadCatalog(cb0) {
 
 // Header, footer, WhatsApp button
 const home = page === "home";
+// Canonical address for pages whose address carries a query (category, material), so Google counts one version only
+if (page === "category" || page === "material") {
+  const q = new URLSearchParams(); (page === "category" ? ["c", "sec"] : ["id"]).forEach(k => { if (qs(k)) q.set(k, qs(k)); });
+  if (page === "category" && parseInt(qs("page"), 10) > 1) q.set("page", parseInt(qs("page"), 10));
+  let cl = $('link[rel="canonical"]'); if (!cl) { cl = document.createElement("link"); cl.rel = "canonical"; document.head.appendChild(cl); }
+  cl.href = "https://www.atelierluxe.live/" + page + ".html" + (q.toString() ? "?" + q : "");
+}
 $("#hdr").outerHTML = `<header><div class="bar"><a class="logo" href="/">ATELIER LUXE</a><div class="hr"><nav id="nav"><button class="x" id="cl" aria-label="Close menu">&times;</button>${home ? '<span class="cur" aria-current="page">Home</span>' : '<a href="/">Home</a>'}<div class="hs" id="hs"><button class="cb" id="cb" aria-expanded="false" aria-haspopup="true">Leather Wear <span class="chev"></span></button><div class="sub" id="catmenu" data-nosnippet></div></div><a href="/unit.html">Our Unit</a><a href="/materials.html">Materials</a><a href="/contact.html">Contact</a></nav><a class="qbtn" href="/quote.html"><span class="ql">Request Quote</span><span class="qs">Quote</span></a><button class="cartl" id="cartb" aria-label="Open cart" hidden>Cart <b class="cartn">0</b></button><button class="bg" id="bg" aria-label="Open menu">Menu</button></div></div></header>`;
 const S = window.SITE || {}, addr = S.address || C.address || "", mapUrl = S.mapUrl || (addr ? "https://www.google.com/maps/search/?api=1&query=" + enc(addr) : "");
 $("#ftr").innerHTML = `<div class="fi"><div><a class="flogo" href="/">ATELIER LUXE</a><p class="slogan">${esc(S.slogan || "Leather goods for B2B buyers.")}</p><p class="fa">${esc(S.about || "")}</p></div>
@@ -94,7 +101,7 @@ function columns(l) {
   return cols;
 }
 function fillMenu(l) {
-  $("#catmenu").innerHTML = `<div class="mega">${columns(l).map(col => { const cs = cats(col.list); return `<div class="mcol"><a class="mh" href="${col.link}"><span>${esc(col.title)}</span><small>${col.list.length} products &middot; ${cs.length} categories</small></a>${cs.map(x => `<a class="mi" href="${catLink(x, col.sec)}"><span>${esc(x)}</span><small>${col.list.filter(p => p.category === x).length}</small></a>`).join("")}</div>`; }).join("")}</div><a class="mall" href="/category.html">View all leather wear</a>`;
+  $("#catmenu").innerHTML = `<div class="mega">${columns(l).map(col => { const cs = cats(col.list); return `<div class="mcol"><a class="mh" href="${col.link}"><span>${esc(col.title)}</span><small data-t="${col.list.length} products · ${cs.length} categories"></small></a>${cs.map(x => `<a class="mi" href="${catLink(x, col.sec)}"><span>${esc(x)}</span><small data-t="${col.list.filter(p => p.category === x).length}"></small></a>`).join("")}</div>`; }).join("")}</div><a class="mall" href="/category.html">View all leather wear</a>`;
 }
 $("#ftr").insertAdjacentHTML("beforebegin", '<div id="common"><div id="cmain"></div><div id="csoc"></div></div>');
 $("#bg").onclick = () => $("#nav").classList.add("open"); $("#cl").onclick = () => $("#nav").classList.remove("open");
@@ -147,6 +154,8 @@ function bankHtml() {
   const B = window.BANK || {}, rows = (B.details || []).filter(x => x.value && x.value.trim()); if (!rows.length) return "";
   return `<div class="bank" id="bank"><h2>Bank details</h2>${rows.map(x => `<div class="sr"><span>${esc(x.label)}</span><span>${esc(x.value)}</span></div>`).join("")}${B.note ? `<p class="small">${esc(B.note)}</p>` : ""}</div>`;
 }
+// Bank rows come from js/bank-config.js only. Write {{bank}} in a FAQ answer or policy text and it is replaced by those rows.
+const fillBank = t => String(t == null ? "" : t).replace(/\{\{bank\}\}/g, () => { const r = ((window.BANK || {}).details || []).filter(x => x.value && String(x.value).trim()).map(x => x.label + ": " + String(x.value).trim()); return r.length ? r.join("\n") : "Please contact us for our bank details."; });
 // Social slider: moves slowly by itself. Drag it with the mouse (click, hold and move) or swipe it with a finger, left or right.
 function initMarquee(box) {
   const m = $(".marq", box); if (!m) return;
@@ -185,7 +194,7 @@ function common(d) {
     p.cta = `<section class="cta"><div class="wrap"><h2>${esc(Hm.ctaTitle || "Ready to order?")}</h2><p>${esc(Hm.ctaText || "")}</p><div class="btns"><a class="btn" href="${WA}" target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn line" href="/quote.html">Request a quote</a></div></div></section>`;
   }
   const fq = Hm.faq || [];
-  if (fq.length) p.faq = `<section class="faq"><div class="wrap narrow"><h2 class="sec">${esc(Hm.faqTitle || "Frequently asked questions")}</h2>${fq.map(f => `<details class="qa"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div></section>`;
+  if (fq.length) p.faq = `<section class="faq"><div class="wrap narrow"><h2 class="sec">${esc(Hm.faqTitle || "Frequently asked questions")}</h2>${fq.map(f => `<details class="qa"><summary>${esc(f.q)}</summary><p>${esc(fillBank(f.a))}</p></details>`).join("")}</div></section>`;
   main.innerHTML = (page === "unit" ? ["mat", "custom", "proof", "faq", "cta"] : ["custom", "mat", "proof", "faq", "cta"]).map(k => p[k] || "").join("");
   if (d) $$(".rv", main).forEach(e => e.classList.add("show"));   // FIX: sections drawn the second time appear at once instead of fading in again (that was the blink)
   const soc = $("#csoc");
@@ -267,8 +276,8 @@ if (page === "category") {
   loadCatalog(d => {
     const cols = columns(d.products), n = (l, x) => l.filter(p => p.category === x).length;
     side.innerHTML = `<button class="sx" id="sx" aria-label="Close sidebar">&times;</button><h2>Product categories</h2><a class="top ${c || sec ? "" : "on"}" href="/category.html">Leather Wear</a>` +
-      (cols[0].sec ? cols.map(col => `<a class="sh ${!c && sec === col.sec ? "on" : ""}" href="${col.link}">${esc(col.title)} <small>(${col.list.length})</small></a><div class="sk2">${cats(col.list).map(x => `<a class="${c === x && sec === col.sec ? "on" : ""}" href="${catLink(x, col.sec)}">${esc(x)} <small>(${n(col.list, x)})</small></a>`).join("")}</div>`).join("")
-        : `<div class="sk">${cats(d.products).map(x => `<a class="${x === c ? "on" : ""}" href="${catLink(x, "")}">${esc(x)} <small>(${n(d.products, x)})</small></a>`).join("")}</div>`);
+      (cols[0].sec ? cols.map(col => `<a class="sh ${!c && sec === col.sec ? "on" : ""}" href="${col.link}">${esc(col.title)} <small data-t="(${col.list.length})"></small></a><div class="sk2">${cats(col.list).map(x => `<a class="${c === x && sec === col.sec ? "on" : ""}" href="${catLink(x, col.sec)}">${esc(x)} <small data-t="(${n(col.list, x)})"></small></a>`).join("")}</div>`).join("")
+        : `<div class="sk">${cats(d.products).map(x => `<a class="${x === c ? "on" : ""}" href="${catLink(x, "")}">${esc(x)} <small data-t="(${n(d.products, x)})"></small></a>`).join("")}</div>`);
     $("#sx").onclick = closeS;
     const l = d.products.filter(p => (!c || p.category === c) && secMatch(p, sec));
     // Pagination: 15 products per page (change it with productsPerPage in js/site-config.js), then numbered links
@@ -376,6 +385,7 @@ if (page === "material") {
 
 // ---------------- CHECKOUT ----------------
 if (page === "checkout") {
+  const T0 = Date.now();   // time on the page, sent with the order (orders sent faster than a person can type are refused)
   let L = [];
   const dg = v => v.replace(/\D/g, "").length;
   const rules = {
@@ -407,7 +417,7 @@ if (page === "checkout") {
     if (!L.length || L.some(l => !l.ok)) return fail("Some items in your cart are unavailable. Please review your cart.");
     const btn = $("#place"); btn.disabled = true; btn.classList.add("busy"); btn.textContent = "Placing order";
     const g = k => $("#" + k).value.trim();
-    fetch(C.scriptUrl, { method: "POST", body: JSON.stringify({ customer: { name: g("name"), phone: g("phone"), email: g("email"), company: g("company"), address: g("address"), city: g("city"), country: g("country"), postal: g("postal") }, items: L.map(l => l.it) }) })
+    fetch(C.scriptUrl, { method: "POST", body: JSON.stringify({ customer: { name: g("name"), phone: g("phone"), email: g("email"), company: g("company"), address: g("address"), city: g("city"), country: g("country"), postal: g("postal") }, items: L.map(l => l.it), website: ($("#website") || {}).value || "", t: Date.now() - T0 }) })
       .then(r => r.json()).then(r => { if (!r.ok) throw new Error(r.error); setCart([]); location.href = "/order-success.html?id=" + enc(r.orderId); })
       .catch(e => { btn.disabled = false; btn.classList.remove("busy"); btn.textContent = "Place order"; fail(e && e.message ? e.message : "Could not place the order. Please check your connection and try again."); });
   });
@@ -439,7 +449,7 @@ if (page === "policies") {
     ["refunds", "Refunds and returns", P.refunds || C.refundNote || "We share the refund terms with you when we confirm your order."],
     ["privacy", "Privacy", P.privacy || "The details you give when you place an order (name, phone, email and address) are used only to process and deliver your order and to contact you about it."]
   ];
-  $("#pol").innerHTML = items.map(([id, t, x]) => `<section class="polx" id="${id}"><h2>${esc(t)}</h2><p>${esc(x)}</p></section>`).join("");
+  $("#pol").innerHTML = items.map(([id, t, x]) => `<section class="polx" id="${id}"><h2>${esc(t)}</h2><p>${esc(fillBank(x))}</p></section>`).join("");
   if (location.hash) { const e = document.getElementById(location.hash.slice(1)); if (e) e.scrollIntoView(); }
 }
 
@@ -496,7 +506,7 @@ if (page === "quote") {
     $("#q-details").value = `Product: ${p.name} (code ${p.id})\n${location.origin}/product/${enc(p.id)}\n`; const sel = $("#q-product"); if ([...sel.options].some(o => o.value === p.category)) sel.value = p.category;
     touched.details = true; showErr("details"); refresh(); });
   const fq = Q.faq || [];
-  $("#qfaq").innerHTML = fq.length ? `<h2 class="sec" style="margin-top:34px;text-align:left">${esc(Q.faqTitle || "Manufacturing questions and answers")}</h2>${fq.map(f => `<details class="qa"><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}` : "";
+  $("#qfaq").innerHTML = fq.length ? `<h2 class="sec" style="margin-top:34px;text-align:left">${esc(Q.faqTitle || "Manufacturing questions and answers")}</h2>${fq.map(f => `<details class="qa"><summary>${esc(f.q)}</summary><p>${esc(fillBank(f.a))}</p></details>`).join("")}` : "";
   refresh();
 }
 

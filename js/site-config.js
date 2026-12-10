@@ -7,6 +7,7 @@ window.SITE = {
     hours: "", // optional, for example "Mon to Sat, 9am to 6pm"
     bar: " B2B enquiries welcome.", // text at the bottom right of the footer
     social: [
+        { name: "Facebook", url: "https://www.facebook.com/atelierluxee.live" },
         { name: "Instagram", url: "https://www.instagram.com/atelierluxe.live/" },
         { name: "Tiktok", url: "https://www.tiktok.com/@atelierluxe.live?_r=1&_t=ZS-9By6lZsSPVx" },
 
@@ -41,9 +42,7 @@ window.SITE = {
         payment: `Atelier Luxe currently accepts payments through Habib Bank Limited (HBL), Pakistan.
 
         Bank Details:
-        Bank Name: Habib Bank Limited (HBL)
-        Account Title: Muhammad Adil
-        IBAN: PK77HABB0005667901348503
+        {{bank}}
         Country: Pakistan
 
         Payment Terms:

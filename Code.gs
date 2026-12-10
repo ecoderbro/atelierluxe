@@ -108,11 +108,18 @@ function doPost(e) {
     const d = JSON.parse(e.postData.contents);
     if (d.type === "quote") return quote_(d);   // a quote request from the Request Quote page
     const c = d.customer || {}, items = d.items || [];
+    // SPAM PROTECTION for orders: hidden trap field must be empty, the form must have been open for at least 3 seconds, and one email may place only 3 orders per hour.
+    const NOPE = { ok: false, error: "Could not place the order. Please try again or contact us." };
+    if (String(d.website || "").trim()) return out_(NOPE);
+    if (!(Number(d.t) >= 3000)) return out_(NOPE);
     const name = String(c.name || "").trim(), phone = String(c.phone || "").trim(), email = String(c.email || "").trim(), company = String(c.company || "").trim(),
       address = String(c.address || "").trim(), city = String(c.city || "").trim(), country = String(c.country || "").trim(), postal = String(c.postal || "").trim(), digits = phone.replace(/\D/g, "");
     if (name.length < 2 || !/^[0-9+()\s-]+$/.test(phone) || digits.length < 7 || digits.length > 15 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || address.length < 10 || city.length < 2 || country.length < 2)
       return out_({ ok: false, error: "Please check your details and try again." });
     if (!items.length || items.length > 200) return out_({ ok: false, error: "Your cart is empty." });
+    const cache = CacheService.getScriptCache(), rk = "orl_" + email.toLowerCase().replace(/[^a-z0-9@._-]/g, "").slice(0, 80), rn = parseInt(cache.get(rk) || "0", 10), gn = parseInt(cache.get("orl_all") || "0", 10);
+    if (rn >= 3 || gn >= 60) return out_({ ok: false, error: "Too many orders were sent from this email. Please contact us on WhatsApp." });
+    cache.put(rk, String(rn + 1), 3600); cache.put("orl_all", String(gn + 1), 3600);
     const cat = JSON.parse(build_()), tot = {}, lines = []; let total = 0;
     const bad = { ok: false, error: "An item in your cart is no longer available or is below its minimum quantity. Please review your cart." };
     for (const it of items) { const q = parseInt(it.qty, 10); if (!(q >= 1 && q <= 100000)) return out_(bad); tot[String(it.id)] = (tot[String(it.id)] || 0) + q; }
