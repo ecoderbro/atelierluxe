@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=86400");
   try {
     const origin = `https://${req.headers.host}`, id = String(req.query.id || "").trim();
-    const d = await (await fetch(process.env.APPS_SCRIPT_URL + "?action=catalog", { signal: AbortSignal.timeout(4000) })).json();
+    const d = await (await fetch((process.env.APPS_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbyk5Ogf51kIsvFDyLO7uBsDIXVJmYPPVG3NtugXSg_-Nij8PMhXkUyuLBcPUkjxnr30/exec") + "?action=catalog", { signal: AbortSignal.timeout(7000) })).json();
     const p = (d.products || []).find(x => x.id === id);
     if (p) {
       let img = p.images[0] || ""; if (img && !/^https?:/i.test(img)) img = origin + (img[0] === "/" ? "" : "/") + img;

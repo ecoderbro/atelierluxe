@@ -2,7 +2,7 @@ const X = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>
 module.exports = async (req, res) => {
   const o = `https://${req.headers.host}`; let ids = [], cats = [], mats = [], ok = false;
   try {
-    const d = await (await fetch(process.env.APPS_SCRIPT_URL + "?action=catalog", { signal: AbortSignal.timeout(5000) })).json();
+    const d = await (await fetch((process.env.APPS_SCRIPT_URL || "https://script.google.com/macros/s/AKfycbyk5Ogf51kIsvFDyLO7uBsDIXVJmYPPVG3NtugXSg_-Nij8PMhXkUyuLBcPUkjxnr30/exec") + "?action=catalog", { signal: AbortSignal.timeout(9000) })).json();
     ids = (d.products || []).map(p => p.id);
     cats = [...new Set((d.products || []).map(p => p.category).filter(Boolean))];
     mats = (d.materials || []).map(m => m.id); ok = true;
